@@ -3012,6 +3012,39 @@
     .filter-sheet-apply:hover {
       background: var(--idem-orange-hover);
     }
+    @media (max-width: 768px) {
+  #chat-view,
+  #chat-view .chat-layout,
+  #chat-view .chat-grid,
+  #chat-view .chat-sidebar,
+  #chat-view .chat-main,
+  #chat-view .panel,
+  #chat-view .meeting-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  #chat-view .chat-layout,
+  #chat-view .chat-grid {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+  }
+
+  #chat-view .dm-search-result-item,
+  #chat-view .chat-member-row {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  #chat-view .message-reactions,
+  #chat-view .reactions-bar {
+    flex-wrap: wrap !important;
+    max-width: 100% !important;
+  }
+}
   </style>
 </head>
 <body>
