@@ -3088,6 +3088,40 @@
   visibility: visible !important;
   margin-top: 8px;
 }
+    function addApplyButtonsToJobs() {
+  const grid = document.getElementById("jobs-grid");
+  if (!grid) return;
+
+  grid.querySelectorAll("article.job-card").forEach((card) => {
+    if (card.querySelector(".job-apply-footer")) return;
+
+    const footer = document.createElement("div");
+    footer.className = "job-apply-footer";
+    footer.style.cssText = "margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: flex-end;";
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "job-apply-btn";
+    btn.textContent = "Postuler";
+    btn.style.cssText = "padding: 8px 14px; border-radius: 8px; background: #ff6600; color: #fff; font-weight: 600; border: none; cursor: pointer;";
+
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const match = (card.getAttribute("onclick") || "").match(/openJobDetailModal\(['"]?([^'")]+)['"]?\)/);
+      if (match && typeof openJobDetailModal === "function") {
+        openJobDetailModal(match[1]);
+      } else {
+        card.click();
+      }
+    });
+
+    footer.appendChild(btn);
+    card.appendChild(footer);
+  });
+}
+
+setInterval(addApplyButtonsToJobs, 600);
+window.addEventListener("load", addApplyButtonsToJobs);
   </style>
 </head>
 <body>
