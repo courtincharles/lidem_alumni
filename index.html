@@ -3068,25 +3068,6 @@
     });
   })();
 </script>
-  <script>
-  function escapeHtml(str = "") {
-    return String(str)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#39;");
-  }
-
-  function linkifyMessage(text = "") {
-    const escaped = escapeHtml(text);
-    return escaped.replace(/(https?:\/\/[^\s<]+)/gi, (rawUrl) => {
-      const cleanUrl = rawUrl.replace(/[),.!?;:]+$/g, "");
-      const trailing = rawUrl.slice(cleanUrl.length);
-      return `<a href="${cleanUrl}" target="_blank" rel="noopener noreferrer" class="chat-link">${cleanUrl}</a>${trailing}`;
-    });
-  }
-</script>
 <body>
 
   <!-- ÉCRAN 1 : CONNEXION OU CRÉATION DE COMPTE -->
