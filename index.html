@@ -9016,9 +9016,44 @@ window.addEventListener("load", addApplyButtonsToJobs);
       applyState();
     })();
   </script>
-<script>
+  <script>
+  function ouvrirContact(cible, titreOffre) {
+    if (!cible) return false;
+
+    if (cible.startsWith("mailto:")) {
+      const email = cible.replace(/^mailto:/i, "").split("?")[0].trim();
+
+      // Tentative d'ouverture mailto via un vrai lien
+      const a = document.createElement("a");
+      a.href = cible;
+      a.style.display = "none";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+
+      // Secours : copie + affichage clair si le navigateur bloque mailto
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(email).catch(() => {});
+      }
+
+      setTimeout(() => {
+        alert(
+          "Candidature" + (titreOffre ? " — " + titreOffre : "") + "\n\n" +
+          "Adresse e-mail de l'entreprise : " + email + "\n" +
+          "(Copiée si possible. Si ta boîte mail ne s'est pas ouverte, colle cette adresse dans Gmail/Outlook.)"
+        );
+      }, 300);
+
+      return true;
+    }
+
+    window.open(cible, "_blank", "noopener,noreferrer");
+    return true;
+  }
+
   function trouverContactOffre(container) {
     if (!container) return null;
+
     const mail = container.querySelector('a[href^="mailto:"]');
     if (mail) return mail.href;
 
@@ -9037,28 +9072,32 @@ window.addEventListener("load", addApplyButtonsToJobs);
   new MutationObserver(() => {
     document.querySelectorAll("#jobs-grid article.job-card").forEach((card) => {
       if (card.querySelector(".job-apply-btn")) return;
+
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "job-apply-btn";
       btn.textContent = "Postuler";
-      btn.style.cssText = "margin-top:10px;width:100%;padding:8px;background:#ff6600;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;";
+      btn.style.cssText =
+        "margin-top:10px;width:100%;padding:8px;background:#ff6600;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;";
 
       btn.addEventListener("click", (e) => {
         e.stopPropagation();
+        const titre = (card.querySelector("h3, h2, .job-title")?.innerText || "").trim();
+
         const direct = trouverContactOffre(card);
         if (direct) {
-          if (direct.startsWith("mailto:")) location.href = direct;
-          else window.open(direct, "_blank", "noopener,noreferrer");
+          ouvrirContact(direct, titre);
           return;
         }
+
         card.click();
         setTimeout(() => {
           const modal = document.getElementById("job-detail-modal");
           const cible = trouverContactOffre(modal);
-          if (!cible) return;
-          if (cible.startsWith("mailto:")) location.href = cible;
-          else window.open(cible, "_blank", "noopener,noreferrer");
-        }, 250);
+          if (!ouvrirContact(cible, titre)) {
+            alert("Aucun lien ou e-mail trouvé sur cette offre.");
+          }
+        }, 350);
       });
 
       card.appendChild(btn);
