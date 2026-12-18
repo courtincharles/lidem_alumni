@@ -6454,7 +6454,153 @@
     }
 
     refreshMeetingsBtn.addEventListener("click", async () => { await fetchMeetings(); await fetchChatMessages({ reopenOnNewInsert: false }); });
+    // =========================================================================
+    // CRÉATION DE VISIO DIRECTEMENT DANS L'ONGLET MEETING (ENTREPRISE)
+    // =========================================================================
+    const companyMeetingCreator = document.getElementById("company-meeting-creator");
+    const inlineMeetingForm = document.getElementById("inline-meeting-form");
+    const inlineMeetingSearch = document.getElementById("inline-meeting-member-search");
+    const inlineMeetingResults = document.getElementById("inline-meeting-member-results");
+    const inlineMeetingStudentId = document.getElementById("inline-meeting-student-id");
+    const inlineMeetingSelected = document.getElementById("inline-meeting-selected-student");
+    const inlineMeetingDate = document.getElementById("inline-meeting-date");
+    const inlineMeetingTime = document.getElementById("inline-meeting-time");
+    const inlineMeetingUrl = document.getElementById("inline-meeting-url");
+    const inlineMeetingNote = document.getElementById("inline-meeting-note");
+    const inlineMeetingGenBtn = document.getElementById("inline-meeting-generate-room");
+    const inlineMeetingFeedback = document.getElementById("inline-meeting-feedback");
 
+    function toggleCompanyMeetingCreator() {
+      if (!companyMeetingCreator) return;
+      const isCompany = Boolean(currentProfile && currentProfile.role === "company");
+      companyMeetingCreator.classList.toggle("hidden", !isCompany);
+      if (isCompany) {
+        if (inlineMeetingDate && !inlineMeetingDate.value) {
+          inlineMeetingDate.value = new Date().toISOString().slice(0, 10);
+        }
+        if (inlineMeetingTime && !inlineMeetingTime.value) {
+          inlineMeetingTime.value = "14:00";
+        }
+      }
+    }
+
+    function renderInlineMeetingMemberResults() {
+      if (!inlineMeetingSearch || !inlineMeetingResults) return;
+      const query = (inlineMeetingSearch.value || "").trim().toLowerCase();
+      if (!query) {
+        inlineMeetingResults.innerHTML = "";
+        inlineMeetingResults.classList.add("hidden");
+        return;
+      }
+
+      const students = allProfiles.filter((p) => p.role !== "company" && (!currentProfile || String(p.id) !== String(currentProfile.id)));
+      const matches = students.filter((p) => {
+        const hay = `${p.full_name || ""} ${p.email || ""} ${p.promo || ""}`.toLowerCase();
+        return hay.includes(query);
+      });
+
+      inlineMeetingResults.classList.remove("hidden");
+      if (matches.length === 0) {
+        inlineMeetingResults.innerHTML = `<div class="topbar-meta" style="padding:6px 8px;">Aucun étudiant trouvé.</div>`;
+        return;
+      }
+
+      inlineMeetingResults.innerHTML = matches.slice(0, 15).map((p) => {
+        const label = p.full_name || p.email || "Membre";
+        const promo = p.promo ? `<span class="dm-search-result-promo">${escapeAttr(p.promo)}</span>` : "";
+        return `
+          <button type="button" class="dm-search-result-item" onclick="selectInlineMeetingStudent('${escapeAttr(p.id)}')">
+            <span class="dm-search-result-name">${escapeAttr(label)}</span>
+            ${promo}
+          </button>
+        `;
+      }).join("");
+    }
+
+    window.selectInlineMeetingStudent = function (studentId) {
+      const student = allProfiles.find((p) => String(p.id) === String(studentId));
+      if (!student) return;
+      if (inlineMeetingStudentId) inlineMeetingStudentId.value = student.id;
+      const label = student.full_name || student.email || "Étudiant";
+      if (inlineMeetingSearch) inlineMeetingSearch.value = label;
+      if (inlineMeetingSelected) {
+        inlineMeetingSelected.textContent = `Étudiant sélectionné : ${label}${student.promo ? " (" + student.promo + ")" : ""}`;
+      }
+      if (inlineMeetingResults) {
+        inlineMeetingResults.innerHTML = "";
+        inlineMeetingResults.classList.add("hidden");
+      }
+    };
+
+    inlineMeetingSearch?.addEventListener("input", () => {
+      if (inlineMeetingStudentId) inlineMeetingStudentId.value = "";
+      if (inlineMeetingSelected) inlineMeetingSelected.textContent = "";
+      renderInlineMeetingMemberResults();
+    });
+
+    inlineMeetingGenBtn?.addEventListener("click", () => {
+      const slug = `lidem-alumni-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+      if (inlineMeetingUrl) inlineMeetingUrl.value = `https://meet.jit.si/${slug}`;
+    });
+
+    inlineMeetingForm?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      hideStatus(inlineMeetingFeedback);
+      if (!currentProfile || currentProfile.role !== "company") {
+        showStatus(inlineMeetingFeedback, "Seules les entreprises peuvent envoyer une demande de visio.", "error");
+        return;
+      }
+
+      const studentId = inlineMeetingStudentId?.value;
+      const meetingDate = inlineMeetingDate?.value;
+      const meetingTime = inlineMeetingTime?.value;
+      const safeUrl = normalizeSafeUrl(inlineMeetingUrl?.value || "");
+      const note = (inlineMeetingNote?.value || "").trim();
+
+      if (!studentId) {
+        showStatus(inlineMeetingFeedback, "Veuillez rechercher et sélectionner un étudiant dans la liste.", "error");
+        return;
+      }
+      if (!meetingDate || !meetingTime) {
+        showStatus(inlineMeetingFeedback, "Veuillez choisir une date et une heure.", "error");
+        return;
+      }
+      if (!safeUrl) {
+        showStatus(inlineMeetingFeedback, "Veuillez saisir un lien de réunion valide (commençant par https://) ou cliquer sur « Générer un lien Jitsi ».", "error");
+        return;
+      }
+
+      const btn = document.getElementById("inline-meeting-submit");
+      if (btn) { btn.disabled = true; btn.textContent = "Envoi en cours..."; }
+
+      const { error } = await supabaseClient.from("meetings").insert([{
+        company_id: currentProfile.id,
+        student_id: studentId,
+        meeting_date: meetingDate,
+        meeting_time: meetingTime,
+        meeting_url: safeUrl,
+        note,
+        status: "pending",
+        updated_by_role: "company",
+        updated_at: new Date().toISOString()
+      }]);
+
+      if (btn) { btn.disabled = false; btn.textContent = "Envoyer la demande de Meeting"; }
+
+      if (error) {
+        showStatus(inlineMeetingFeedback, "Erreur lors de l'envoi : " + error.message, "error");
+        return;
+      }
+
+      if (inlineMeetingForm) inlineMeetingForm.reset();
+      if (inlineMeetingStudentId) inlineMeetingStudentId.value = "";
+      if (inlineMeetingSelected) inlineMeetingSelected.textContent = "";
+      if (inlineMeetingDate) inlineMeetingDate.value = new Date().toISOString().slice(0, 10);
+      if (inlineMeetingTime) inlineMeetingTime.value = "14:00";
+
+      showStatus(inlineMeetingFeedback, "Demande de visio envoyée ! L'étudiant va la recevoir dans son onglet Meeting.", "success");
+      await fetchMeetings();
+    });
     function getBaseFitScale(img, canvasSize) { return (!img || !img.width || !img.height) ? 1 : Math.max(canvasSize / img.width, canvasSize / img.height); }
     function clampCropOffsets(img, canvasSize, zoom, ox, oy) {
       if (!img || !img.width || !img.height) return { x: 0, y: 0 };
