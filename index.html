@@ -2165,24 +2165,28 @@
       gap: 8px;
       margin-bottom: 10px;
     }
+    /* Grille repliable : cachée tant qu'on n'a pas cliqué sur l'en-tête */
+.directory-spec-grid {
+  display: none;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
 
-    /* Grille régulière : colonnes de même largeur, cases alignées à gauche, aucune ligne incomplète
-       (les 20 spécialités tombent pile en 5 colonnes × 4 lignes, ou 4 colonnes × 5 lignes) */
-    .directory-spec-grid-box { container-type: inline-size; }
+.directory-spec-grid-box.is-open .directory-spec-grid {
+  display: grid;
+}
 
-    .directory-spec-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-    }
+@media (min-width: 800px) {
+  .directory-spec-grid-box.is-open .directory-spec-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
 
-    @container (min-width: 800px) {
-      .directory-spec-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    }
-
-    @container (min-width: 1010px) {
-      .directory-spec-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-    }
+@media (min-width: 1010px) {
+  .directory-spec-grid-box.is-open .directory-spec-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
 
     .directory-spec-grid .spec-check {
       width: 100%;
@@ -3058,6 +3062,31 @@
     width: 100% !important;
     flex-wrap: wrap !important;
   }
+}
+    #jobs-view .jobs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+  width: 100%;
+}
+
+#jobs-view .job-card img,
+#jobs-view .job-cover,
+#jobs-view .job-banner {
+  height: 120px !important;
+  object-fit: cover !important;
+  width: 100%;
+}
+
+#jobs-view .job-card {
+  padding: 12px !important;
+}
+
+#jobs-view .apply-btn,
+#jobs-view [data-action="apply"] {
+  display: inline-flex !important;
+  visibility: visible !important;
+  margin-top: 8px;
 }
   </style>
 </head>
@@ -8622,6 +8651,12 @@
       if (data.session && data.session.user) await enterApp(data.session.user);
       else setAuthMode(false);
     })();
+  document.addEventListener("click", (e) => {
+  const header = e.target.closest(".directory-spec-grid-header");
+  if (!header) return;
+  const box = header.closest(".directory-spec-grid-box");
+  if (box) box.classList.toggle("is-open");
+});
   </script>
   <!-- =========================================================
        DÉCORATION DE NOËL GLOBALE (PAGE D'ACCUEIL + TOUTE L'APP)
@@ -8638,6 +8673,7 @@
       z-index: 9998;
       pointer-events: none;
       display: flex;
+      cursor: pointer;
       justify-content: space-around;
       align-items: flex-start;
       overflow: hidden;
