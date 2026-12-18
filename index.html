@@ -8813,6 +8813,65 @@
   visibility: visible !important;
   margin-top: 8px;
 }
+    .job-apply-footer {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.job-apply-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: var(--idem-orange, #ff6600);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+}
+    function addApplyButtonsToJobs() {
+  const jobsView = document.getElementById("jobs-view");
+  if (!jobsView) return;
+
+  const cards = jobsView.querySelectorAll("article, .job-card, .offer-card, .card");
+  cards.forEach((card) => {
+    if (card.querySelector(".job-apply-footer")) return;
+    if (card.closest(".jobs-filter-details, .directory-spec-grid-box")) return;
+
+    const link = card.querySelector('a[href^="http"], a[href^="mailto:"]');
+    const footer = document.createElement("div");
+    footer.className = "job-apply-footer";
+
+    if (link) {
+      const btn = document.createElement("a");
+      btn.href = link.href;
+      btn.target = "_blank";
+      btn.rel = "noopener noreferrer";
+      btn.className = "job-apply-btn";
+      btn.textContent = "Postuler";
+      footer.appendChild(btn);
+    } else {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "job-apply-btn";
+      btn.textContent = "Postuler";
+      btn.addEventListener("click", () => {
+        alert("Candidature envoyée (ou renseigne un lien de candidature sur l'offre).");
+      });
+      footer.appendChild(btn);
+    }
+
+    card.appendChild(footer);
+  });
+}
+
+setInterval(addApplyButtonsToJobs, 800);
+window.addEventListener("load", addApplyButtonsToJobs);
   </style>
 
   <div class="xmas-garland" id="xmas-garland" aria-hidden="true"></div>
