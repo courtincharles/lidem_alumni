@@ -3014,60 +3014,6 @@
     }
   </style>
 </head>
-  <script>
-  (function () {
-    function linkifyContainer(root) {
-      if (!root) return;
-      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-      const nodes = [];
-      let n;
-      while ((n = walker.nextNode())) {
-        if (n.parentElement && n.parentElement.closest("a, script, style, textarea, input")) continue;
-        if (/https?:\/\/[^\s<]+/i.test(n.nodeValue)) nodes.push(n);
-      }
-      nodes.forEach((node) => {
-        const text = node.nodeValue;
-        const regex = /(https?:\/\/[^\s<]+)/gi;
-        let lastIndex = 0;
-        let match;
-        const frag = document.createDocumentFragment();
-        while ((match = regex.exec(text)) !== null) {
-          if (match.index > lastIndex) {
-            frag.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
-          }
-          const cleanUrl = match[0].replace(/[),.!?;:]+$/g, "");
-          const trailing = match[0].slice(cleanUrl.length);
-          const a = document.createElement("a");
-          a.href = cleanUrl;
-          a.textContent = cleanUrl;
-          a.target = "_blank";
-          a.rel = "noopener noreferrer";
-          a.style.textDecoration = "underline";
-          frag.appendChild(a);
-          if (trailing) frag.appendChild(document.createTextNode(trailing));
-          lastIndex = regex.lastIndex;
-        }
-        if (lastIndex < text.length) {
-          frag.appendChild(document.createTextNode(text.slice(lastIndex)));
-        }
-        node.parentNode.replaceChild(frag, node);
-      });
-    }
-
-    const observer = new MutationObserver((mutations) => {
-      mutations.forEach((m) => {
-        m.addedNodes.forEach((node) => {
-          if (node.nodeType === 1) linkifyContainer(node);
-        });
-      });
-    });
-
-    window.addEventListener("DOMContentLoaded", () => {
-      linkifyContainer(document.body);
-      observer.observe(document.body, { childList: true, subtree: true });
-    });
-  })();
-</script>
 <body>
 
   <!-- ÉCRAN 1 : CONNEXION OU CRÉATION DE COMPTE -->
@@ -4046,23 +3992,6 @@
     </div>
   </div>
 </div>
-function escapeHtml(str = "") {
-  return String(str)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
-
-function linkifyMessage(text = "") {
-  const escaped = escapeHtml(text);
-  return escaped.replace(/(https?:\/\/[^\s<]+)/gi, (rawUrl) => {
-    const cleanUrl = rawUrl.replace(/[),.!?;:]+$/g, "");
-    const trailing = rawUrl.slice(cleanUrl.length);
-    return `<a href="${cleanUrl}" target="_blank" rel="noopener noreferrer" class="chat-link">${cleanUrl}</a>${trailing}`;
-  });
-}
 
 <script>
     const SUPABASE_URL = "https://pawnddrzxklaxupdfyzl.supabase.co";
