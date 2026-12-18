@@ -3031,6 +3031,34 @@
     grid-template-columns: 1fr !important;
   }
 }
+    @media (max-width: 768px) {
+  .presence-sidebar,
+  .presence-sidebar *,
+  .online-members-box,
+  .online-members-box *,
+  .dm-search-box,
+  .dm-search-box *,
+  .meeting-chat-box,
+  .meeting-chat-box * {
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  .presence-sidebar {
+    width: 100% !important;
+    float: none !important;
+    position: static !important;
+    margin: 0 0 12px 0 !important;
+  }
+
+  .online-members-title,
+  .online-members-list > *,
+  .dm-search-input-wrap {
+    width: 100% !important;
+    flex-wrap: wrap !important;
+  }
+}
   </style>
 </head>
 <body>
