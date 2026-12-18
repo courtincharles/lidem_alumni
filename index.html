@@ -9016,6 +9016,19 @@ window.addEventListener("load", addApplyButtonsToJobs);
       applyState();
     })();
   </script>
-
+<script>
+  new MutationObserver(() => {
+    document.querySelectorAll('#jobs-grid article.job-card').forEach((card) => {
+      if (card.querySelector('.job-apply-btn')) return;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'job-apply-btn';
+      btn.textContent = 'Postuler';
+      btn.style.cssText = 'margin-top:10px;width:100%;padding:8px;background:#ff6600;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;';
+      btn.addEventListener('click', (e) => { e.stopPropagation(); card.click(); });
+      card.appendChild(btn);
+    });
+  }).observe(document.body, { childList: true, subtree: true });
+</script>
 </body>
 </html>
