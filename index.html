@@ -3164,6 +3164,26 @@
       </header>
 
       <!-- VUE MEETING -->
+      <section id="alumni-meeting-request" style="margin:16px 0;padding:16px;border:1px solid rgba(255,255,255,0.15);border-radius:12px;">
+  <h3>Créer une demande de visio</h3>
+  <label for="meeting-member-search">Membre / étudiant</label>
+  <input id="meeting-member-search" type="search" placeholder="Rechercher un nom, prénom ou email..." autocomplete="off" style="width:100%;padding:8px;margin:6px 0;" />
+  <div id="meeting-member-results" style="max-height:180px;overflow:auto;"></div>
+  <input id="meeting-student-id" type="hidden" />
+
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+    <input id="meeting-date" type="date" required />
+    <input id="meeting-time" type="time" required />
+    <input id="meeting-url" type="url" placeholder="https://meet.jit.si/lidem-alumni-..." required style="flex:1;min-width:220px;" />
+  </div>
+
+  <textarea id="meeting-notes" placeholder="Sujet ou message pour l'étudiant (optionnel)" style="width:100%;margin-top:8px;padding:8px;"></textarea>
+  <div style="display:flex;gap:8px;margin-top:8px;">
+    <button id="meeting-generate-room" type="button">Générer un lien Jitsi</button>
+    <button id="meeting-submit" type="button">Envoyer la demande</button>
+  </div>
+  <p id="meeting-feedback" style="margin-top:8px;"></p>
+</section>
       <div id="meetings-view" class="panel hidden">
         <div class="section-header">
           <div>
