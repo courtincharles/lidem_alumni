@@ -6388,7 +6388,8 @@
     }
 
     function renderMeetings() {
-      if (!currentProfile || !meetingsList) return;
+  if (!currentProfile || !meetingsList) return;
+  toggleCompanyMeetingCreator();
       const isCompany = currentProfile.role === "company";
       const isAdmin = currentProfile.role === "admin";
       const visibleMeetings = allMeetings.filter((m) => isAdmin ? true : (isCompany ? String(m.company_id) === String(currentProfile.id) : String(m.student_id) === String(currentProfile.id)));
