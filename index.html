@@ -3012,6 +3012,25 @@
     .filter-sheet-apply:hover {
       background: var(--idem-orange-hover);
     }
+    @media (max-width: 768px) {
+  #chat-view,
+  #chat-view .panel,
+  #chat-view .chat-layout,
+  #chat-view .chat-sidebar,
+  #chat-view .chat-main,
+  #chat-view .chat-card,
+  #chat-view .card {
+    transform: none !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    flex: 1 1 100% !important;
+    grid-template-columns: 1fr !important;
+  }
+}
   </style>
 </head>
 <body>
