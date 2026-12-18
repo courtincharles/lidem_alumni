@@ -3164,25 +3164,72 @@
       </header>
 
       <!-- VUE MEETING -->
-      <section id="alumni-meeting-request" style="margin:16px 0;padding:16px;border:1px solid rgba(255,255,255,0.15);border-radius:12px;">
-  <h3>Créer une demande de visio</h3>
-  <label for="meeting-member-search">Membre / étudiant</label>
-  <input id="meeting-member-search" type="search" placeholder="Rechercher un nom, prénom ou email..." autocomplete="off" style="width:100%;padding:8px;margin:6px 0;" />
-  <div id="meeting-member-results" style="max-height:180px;overflow:auto;"></div>
-  <input id="meeting-student-id" type="hidden" />
+      <div id="meetings-view" class="panel hidden">
+        <div class="section-header">
+          <div>
+            <h3 id="meetings-title">Meeting — Visio &amp; rendez-vous</h3>
+            <p class="topbar-meta" id="meetings-subtitle">Suivez et gérez vos demandes de visioconférence.</p>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="chat-live-pill"><span class="chat-live-dot"></span>Temps réel actif</span>
+            <button type="button" id="refresh-meetings-btn" class="btn-outline">Actualiser</button>
+          </div>
+        </div>
 
-  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
-    <input id="meeting-date" type="date" required />
-    <input id="meeting-time" type="time" required />
-    <input id="meeting-url" type="url" placeholder="https://meet.jit.si/lidem-alumni-..." required style="flex:1;min-width:220px;" />
-  </div>
+        <!-- FORMULAIRE DE CRÉATION DE VISIO (visible uniquement pour les entreprises) -->
+        <section id="company-meeting-creator" class="meeting-card hidden" style="margin-bottom:16px; border-color: rgba(255, 102, 0, 0.35);">
+          <div class="meeting-top">
+            <div>
+              <span class="brand-pill" style="margin-bottom:4px;">NOUVELLE VISIOCONFÉRENCE</span>
+              <h4 style="color: var(--idem-orange); font-size: 1.05rem;">Proposer un rendez-vous à un étudiant</h4>
+              <p class="topbar-meta">Recherchez un membre, choisissez le jour, l'heure et générez ou collez le lien visio.</p>
+            </div>
+          </div>
 
-  <textarea id="meeting-notes" placeholder="Sujet ou message pour l'étudiant (optionnel)" style="width:100%;margin-top:8px;padding:8px;"></textarea>
-  <div style="display:flex;gap:8px;margin-top:8px;">
-    <button id="meeting-generate-room" type="button">Générer un lien Jitsi</button>
-    <button id="meeting-submit" type="button">Envoyer la demande</button>
-  </div>
-  <p id="meeting-feedback" style="margin-top:8px;"></p>
+          <div id="inline-meeting-feedback" class="status-box hidden" style="margin-top:8px;"></div>
+
+          <form id="inline-meeting-form" class="form-grid" style="margin-top:8px;">
+            <div class="full-width">
+              <label for="inline-meeting-member-search">Rechercher un étudiant / alumni</label>
+              <input id="inline-meeting-member-search" type="search" placeholder="Taper un nom, prénom, promo ou e-mail..." autocomplete="off" />
+              <div id="inline-meeting-member-results" class="dm-search-results hidden" style="margin-top:6px;"></div>
+              <input id="inline-meeting-student-id" type="hidden" />
+              <p id="inline-meeting-selected-student" class="topbar-meta" style="margin-top:6px; color: var(--idem-orange); font-weight: 600;"></p>
+            </div>
+
+            <div>
+              <label for="inline-meeting-date">Jour / Année</label>
+              <input id="inline-meeting-date" type="date" required />
+            </div>
+
+            <div>
+              <label for="inline-meeting-time">Heure</label>
+              <input id="inline-meeting-time" type="time" required />
+            </div>
+
+            <div class="full-width">
+              <label for="inline-meeting-url">Lien de la visio (Google Meet, Zoom, Jitsi...)</label>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <input id="inline-meeting-url" type="url" placeholder="https://meet.jit.si/lidem-alumni-..." required style="flex:1 1 240px;" />
+                <button id="inline-meeting-generate-room" type="button" class="btn-outline">Générer un lien Jitsi</button>
+              </div>
+            </div>
+
+            <div class="full-width">
+              <label for="inline-meeting-note">Message / sujet pour l'étudiant (optionnel)</label>
+              <textarea id="inline-meeting-note" rows="2" placeholder="Ex. Échange autour de votre portfolio..."></textarea>
+            </div>
+
+            <div class="full-width form-actions">
+              <button id="inline-meeting-submit" type="submit" class="btn-primary">Envoyer la demande de Meeting</button>
+            </div>
+          </form>
+        </section>
+
+        <div id="meetings-status" class="status-box hidden"></div>
+        <div id="meetings-list" class="meetings-list"></div>
+      </div>
+
 </section>
       <div id="meetings-view" class="panel hidden">
         <div class="section-header">
