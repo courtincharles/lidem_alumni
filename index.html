@@ -9017,15 +9017,50 @@ window.addEventListener("load", addApplyButtonsToJobs);
     })();
   </script>
 <script>
+  function trouverContactOffre(container) {
+    if (!container) return null;
+    const mail = container.querySelector('a[href^="mailto:"]');
+    if (mail) return mail.href;
+
+    const liens = [...container.querySelectorAll('a[href^="http"]')];
+    const lienExterne = liens.find((a) => !a.href.includes(location.hostname));
+    if (lienExterne) return lienExterne.href;
+
+    const texte = container.innerText || "";
+    const emailMatch = texte.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i);
+    if (emailMatch) return "mailto:" + emailMatch[0];
+
+    const urlMatch = texte.match(/https?:\/\/[^\s)]+/i);
+    return urlMatch ? urlMatch[0] : null;
+  }
+
   new MutationObserver(() => {
-    document.querySelectorAll('#jobs-grid article.job-card').forEach((card) => {
-      if (card.querySelector('.job-apply-btn')) return;
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'job-apply-btn';
-      btn.textContent = 'Postuler';
-      btn.style.cssText = 'margin-top:10px;width:100%;padding:8px;background:#ff6600;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;';
-      btn.addEventListener('click', (e) => { e.stopPropagation(); card.click(); });
+    document.querySelectorAll("#jobs-grid article.job-card").forEach((card) => {
+      if (card.querySelector(".job-apply-btn")) return;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "job-apply-btn";
+      btn.textContent = "Postuler";
+      btn.style.cssText = "margin-top:10px;width:100%;padding:8px;background:#ff6600;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;";
+
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const direct = trouverContactOffre(card);
+        if (direct) {
+          if (direct.startsWith("mailto:")) location.href = direct;
+          else window.open(direct, "_blank", "noopener,noreferrer");
+          return;
+        }
+        card.click();
+        setTimeout(() => {
+          const modal = document.getElementById("job-detail-modal");
+          const cible = trouverContactOffre(modal);
+          if (!cible) return;
+          if (cible.startsWith("mailto:")) location.href = cible;
+          else window.open(cible, "_blank", "noopener,noreferrer");
+        }, 250);
+      });
+
       card.appendChild(btn);
     });
   }).observe(document.body, { childList: true, subtree: true });
